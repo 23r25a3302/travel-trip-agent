@@ -20,7 +20,7 @@ function ItineraryGenerator() {
     const budget = searchParams.get('budget');
     const days = searchParams.get('days');
 
-    if (destination && interests && budget && (days === '1' || days === '2')) {
+    if (destination && interests && budget && days) {
       const data: GenerateItineraryInput = {
         destination,
         interests,

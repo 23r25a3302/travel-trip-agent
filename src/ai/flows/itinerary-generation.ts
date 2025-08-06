@@ -16,7 +16,7 @@ const GenerateItineraryInputSchema = z.object({
   destination: z.string().describe('The destination city for the itinerary.'),
   interests: z.string().describe('The interests of the user (e.g., historical sites, food).'),
   budget: z.string().describe('The budget constraints of the user (e.g., low budget, luxury).'),
-  days: z.enum(['1', '2']).describe('The number of days for the itinerary (1 or 2).'),
+  days: z.string().describe('The number of days for the itinerary.'),
 });
 export type GenerateItineraryInput = z.infer<typeof GenerateItineraryInputSchema>;
 

@@ -7,7 +7,7 @@ const FormSchema = z.object({
   destination: z.string().min(1, 'Destination is required.'),
   interests: z.string().min(1, 'Interests are required.'),
   budget: z.string(),
-  days: z.enum(['1', '2']),
+  days: z.string().min(1, 'Number of days is required.'),
 });
 
 export type ItineraryResult = {

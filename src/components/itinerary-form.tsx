@@ -20,10 +20,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  RadioGroup,
-  RadioGroupItem
-} from '@/components/ui/radio-group';
 import { SparklesIcon } from 'lucide-react';
 import type { GenerateItineraryInput } from '@/ai/flows/itinerary-generation';
 
@@ -36,8 +32,8 @@ const formSchema = z.object({
     message: "Please describe your interests.",
   }),
   budget: z.string().min(1, { message: "Please select a budget." }),
-  days: z.enum(["1", "2"], {
-    required_error: "You need to select number of days.",
+  days: z.string().min(1, {
+    message: "Please enter number of days.",
   }),
 });
 
@@ -112,27 +108,10 @@ export function ItineraryForm({ onSubmit, isLoading }: ItineraryFormProps) {
           control={form.control}
           name="days"
           render={({ field }) => (
-            <FormItem className="space-y-3">
+            <FormItem>
               <FormLabel>Number of Days</FormLabel>
-              <FormControl>
-                <RadioGroup
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                  className="flex items-center space-x-4"
-                >
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="1" />
-                    </FormControl>
-                    <FormLabel className="font-normal">1 Day</FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="2" />
-                    </FormControl>
-                    <FormLabel className="font-normal">2 Days</FormLabel>
-                  </FormItem>
-                </RadioGroup>
+               <FormControl>
+                <Input type="number" placeholder="e.g., 3" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
