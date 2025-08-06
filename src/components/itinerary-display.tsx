@@ -60,29 +60,11 @@ function MarkdownRenderer({ content }: { content: string }) {
     const overallTitleMatch = cleanedContent.match(/^(.*?)(\nDay 1:|$)/);
     const overallTitle = overallTitleMatch ? overallTitleMatch[1].replace(/#/g, '').trim() : "Your Itinerary";
     
-    // Split by "Day X:" and keep the delimiter, then filter out empty strings
-    const sections = cleanedContent
-      .split(/(Day\s\d+:)/)
-      .slice(1) // Remove anything before the first "Day 1:"
-      .reduce((acc, part, index) => {
-        if (index % 2 === 0) {
-          // This is the delimiter "Day X:", so we add it to the next part
-          if (acc.length > 0) {
-            acc[acc.length - 1] += part;
-          } else {
-             acc.push(part)
-          }
-        } else {
-          // This is the content for the day
-           if(acc.length > 0 && acc[acc.length - 1].match(/Day\s\d+:/) ) {
-            acc[acc.length-1] += part;
-           } else {
-             acc.push(part)
-           }
-        }
-        return acc;
-      }, [] as string[])
-      .filter(section => section.trim() !== '');
+    // Split by "Day X:" and keep the delimiter
+    const dayParts = cleanedContent.split(/(?=Day\s\d+:)/);
+
+    // If the first part is the title, separate it.
+    const sections = dayParts[0].match(/Day\s\d+:/) ? dayParts : dayParts.slice(1);
       
 
   return (
