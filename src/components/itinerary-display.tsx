@@ -53,17 +53,15 @@ function ItinerarySkeleton() {
 
 function ItineraryItem({ icon, children, time }: { icon: React.ReactNode, children: React.ReactNode, time: string | null }) {
     return (
-        <Card className="w-full overflow-hidden transition-all hover:shadow-lg">
-            <CardContent className="p-4 flex items-start gap-4">
-                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-primary/10 text-primary flex-shrink-0 mt-1">
-                    {icon}
-                </div>
-                <div className="flex-grow">
-                    {children}
-                </div>
-                {time && <div className="text-xs text-muted-foreground font-semibold whitespace-nowrap">{time}</div>}
-            </CardContent>
-        </Card>
+        <div className="w-full overflow-hidden transition-all flex items-start gap-4 py-4 border-b last:border-b-0">
+             <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary flex-shrink-0 mt-1">
+                {icon}
+            </div>
+            <div className="flex-grow">
+                {children}
+            </div>
+            {time && <div className="text-xs text-muted-foreground font-semibold whitespace-nowrap">{time}</div>}
+        </div>
     );
 }
 
@@ -108,13 +106,12 @@ function MarkdownRenderer({ content, input }: { content: string; input: Generate
           const dayContent = section.replace(/Day\s\d+:[^\n]*/, '').trim();
 
         return (
-            <div key={index}>
-                <div className="flex items-center gap-4 mb-4">
-                    <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary text-primary-foreground font-bold text-lg">{dayNumber}</div>
-                    <h2 className="font-headline text-2xl font-bold">{dayTitle}</h2>
-                </div>
-
-                <div className="space-y-4">
+            <Card key={index} className="w-full overflow-hidden transition-all hover:shadow-lg">
+                <CardHeader className="flex flex-row items-center gap-4 bg-muted/30">
+                     <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary text-primary-foreground font-bold text-lg">{dayNumber}</div>
+                     <CardTitle className="font-headline text-2xl font-bold m-0">{dayTitle}</CardTitle>
+                </CardHeader>
+                <CardContent className="p-4 md:p-6">
                     {dayContent.split('\n').filter(line => line.trim() !== '' && !line.trim().startsWith("#")).map((line, lineIndex) => {
                     line = line.replace(/^-/, '').trim();
                     const timeMatch = line.match(/^(\d{1,2}:\d{2}\s?[AP]M?)\s*-\s*/i);
@@ -139,12 +136,11 @@ function MarkdownRenderer({ content, input }: { content: string; input: Generate
                     return (
                         <ItineraryItem key={lineIndex} icon={icon} time={time}>
                             <p className={cn("font-semibold text-foreground", isTitle && "font-bold text-foreground")}>{itemDescription}</p>
-                            {/* Potential placeholder for more details if the AI provides them */}
                         </ItineraryItem>
                     );
                     })}
-                </div>
-            </div>
+                </CardContent>
+            </Card>
       )})}
     </div>
   );
@@ -197,8 +193,8 @@ export function ItineraryDisplay({ result, isLoading, onGenerateAgain, onShare, 
                     </Button>
                  </div>
             </div>
-            <MarkdownRenderer content={result.itinerary} input={input} />
         </header>
+         <MarkdownRenderer content={result.itinerary} input={input} />
     </div>
   );
 }
