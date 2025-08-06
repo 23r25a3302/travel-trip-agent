@@ -102,13 +102,13 @@ function MarkdownRenderer({ content, input }: { content: string; input: Generate
       {sections.map((section, index) => {
           const dayMatch = section.match(/Day\s(\d+):\s*(.*)/);
           const dayNumber = dayMatch ? dayMatch[1] : index + 1;
-          const dayTitle = dayMatch ? dayMatch[2].trim() : `Day ${index + 1}`;
+          const dayTitle = dayMatch ? dayMatch[2].trim().replace(/\*\*/g, '') : `Day ${index + 1}`;
           const dayContent = section.replace(/Day\s\d+:[^\n]*/, '').trim();
 
         return (
             <Card key={index} className="w-full overflow-hidden transition-all hover:shadow-lg">
                 <CardHeader className="flex flex-row items-center gap-4 bg-muted/30">
-                     <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary text-primary-foreground font-bold text-lg">Day {dayNumber}</div>
+                     <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary text-primary-foreground font-bold text-lg">{dayNumber}</div>
                      <CardTitle className="font-headline text-2xl font-bold m-0">{dayTitle}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 md:p-6">
