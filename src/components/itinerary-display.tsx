@@ -4,7 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ItineraryResult } from "@/app/actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
+import { Terminal, MapPin, CalendarDays, Flag, Sprout, Utensils, Landmark } from "lucide-react";
+import React from "react";
 
 function ItinerarySkeleton() {
   return (
@@ -35,39 +36,70 @@ function WelcomeMessage() {
             <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-map-pinned"><path d="M18 8c0 4.5-6 9-6 9s-6-4.5-6-9a6 6 0 0 1 12 0Z"/><circle cx="12" cy="8" r="2"/><path d="M8.83 15.17a2 2 0 0 0 2.34 2.34l3.63-3.63a2 2 0 0 0-2.34-2.34L8.83 15.17Z"/><path d="M12 22v-3"/><path d="M12 13.5V12"/></svg>
         </div>
         <h2 className="text-3xl font-headline font-bold mb-2">Let's Plan Your Next Adventure</h2>
-        <p className="text-muted-foreground max-w-md">Fill out the form on the left to generate your personalized travel itinerary. Discover hidden gems and create unforgettable memories!</p>
+        <p className="text-muted-foreground max-w-md">Fill out the form to generate your personalized travel itinerary.</p>
     </div>
   );
 }
 
-// Simple parser for the markdown-like output from the AI
-function MarkdownRenderer({ content }: { content: string }) {
-  // Replace emojis at the start of a title
-  const cleanTitle = (text: string) => text.replace(/^[🎉✈️🗺️]*/, '').trim();
+function ItineraryItem({ icon, children }: { icon: React.ReactNode, children: React.ReactNode }) {
+    return (
+        <div className="flex items-start gap-4">
+            <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary/10 text-primary flex-shrink-0">
+                {icon}
+            </div>
+            <div>
+                {children}
+            </div>
+        </div>
+    );
+}
 
-  const lines = content.split('\n').filter(line => line.trim() !== '');
+function MarkdownRenderer({ content }: { content: string }) {
+  const sections = content.split(/Day\s\d:/).filter(section => section.trim() !== '');
+  const overallTitleMatch = content.match(/^#{1,3}\s(.*?)\n/);
+  const overallTitle = overallTitleMatch ? overallTitleMatch[1] : "Your Itinerary";
+
 
   return (
-    <div className="font-body text-foreground">
-      {lines.map((line, index) => {
-        if (/^#{1,3}\s|Day\s\d:/.test(line) || index === 0) {
-          const titleText = (index === 0) ? cleanTitle(line) : line.replace(/^#{1,3}\s/, '');
-          return (
-            <h2 key={index} className="font-headline text-3xl font-bold mt-8 mb-4 border-b pb-2">
-              {titleText}
-            </h2>
-          );
-        }
-        if (line.startsWith('- ')) {
-          return (
-            <p key={index} className="flex items-start gap-3 ml-2 my-3">
-              <span className="text-primary font-bold mt-1.5 leading-none">&bull;</span>
-              <span>{line.substring(2)}</span>
-            </p>
-          );
-        }
-        return <p key={index} className="my-3 leading-relaxed">{line}</p>;
-      })}
+    <div className="font-body text-foreground space-y-8">
+       <h1 className="font-headline text-4xl font-bold text-center border-b pb-4">{overallTitle}</h1>
+      {sections.map((section, index) => (
+        <Card key={index} className="overflow-hidden">
+          <CardHeader className="bg-muted/50">
+            <CardTitle className="font-headline text-2xl flex items-center gap-3">
+              <CalendarDays className="h-6 w-6 text-primary" />
+              Day {index + 1}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6 space-y-6">
+            {section.trim().split('\n').filter(line => line.trim() !== '').map((line, lineIndex) => {
+              line = line.replace(/^-/, '').trim();
+              const timeMatch = line.match(/^(\d{1,2}:\d{2}\s?[AP]M?)\s*-\s*/i);
+              const time = timeMatch ? timeMatch[1] : null;
+              const description = time ? line.replace(timeMatch[0], '') : line;
+
+              let icon = <Flag className="h-5 w-5" />;
+              if (description.toLowerCase().includes('food') || description.toLowerCase().includes('lunch') || description.toLowerCase().includes('dinner') || description.toLowerCase().includes('breakfast') || description.toLowerCase().includes('eat')) {
+                icon = <Utensils className="h-5 w-5" />;
+              } else if (description.toLowerCase().includes('hotel') || description.toLowerCase().includes('check-in') || description.toLowerCase().includes('arrive')) {
+                icon = <Landmark className="h-5 w-5" />;
+              } else if (description.toLowerCase().includes('park') || description.toLowerCase().includes('garden')) {
+                icon = <Sprout className="h-5 w-5" />;
+              } else if (description.toLowerCase().includes('museum') || description.toLowerCase().includes('historical') || description.toLowerCase().includes('site')) {
+                icon = <Landmark className="h-5 w-5" />;
+              }
+
+
+              return (
+                <ItineraryItem key={lineIndex} icon={icon}>
+                  {time && <p className="font-bold text-primary">{time}</p>}
+                  <p className="text-muted-foreground">{description}</p>
+                </ItineraryItem>
+              );
+            })}
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }
@@ -83,11 +115,7 @@ export function ItineraryDisplay({ result, isLoading }: ItineraryDisplayProps) {
     return <ItinerarySkeleton />;
   }
 
-  if (!result) {
-    return <WelcomeMessage />;
-  }
-
-  if (result.error) {
+  if (result?.error) {
     return (
       <Alert variant="destructive" className="max-w-3xl mx-auto">
         <Terminal className="h-4 w-4" />
@@ -96,12 +124,16 @@ export function ItineraryDisplay({ result, isLoading }: ItineraryDisplayProps) {
       </Alert>
     );
   }
+  
+  // This case handles when you first land on the page before generating.
+  if (!result?.itinerary) {
+      return null;
+  }
+
 
   return (
-    <Card className="w-full max-w-3xl mx-auto shadow-lg border-2 border-primary/20 bg-card/80 backdrop-blur-sm">
-      <CardContent className="p-8 md:p-10">
-        <MarkdownRenderer content={result.itinerary} />
-      </CardContent>
-    </Card>
+    <div className="w-full max-w-3xl mx-auto">
+      <MarkdownRenderer content={result.itinerary} />
+    </div>
   );
 }
