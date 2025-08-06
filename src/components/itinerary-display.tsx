@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { ItineraryResult } from "@/app/actions";
 import type { GenerateItineraryInput } from '@/ai/flows/itinerary-generation';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal, MapPin, CalendarDays, Wallet, Sparkles, Utensils, Landmark, Sprout, Flag, RotateCw, Share2 } from "lucide-react";
+import { Terminal, MapPin, CalendarDays, Wallet, Sparkles, Utensils, Landmark, Sprout, Flag, RotateCw, Share2, Map } from "lucide-react";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
@@ -51,7 +51,7 @@ function ItinerarySkeleton() {
 }
 
 
-function ItineraryItem({ icon, children, time }: { icon: React.ReactNode, children: React.ReactNode, time: string | null }) {
+function ItineraryItem({ icon, children, time }: { icon: React.ReactNode, children: React.ReactNode, time?: string }) {
     return (
         <div className="w-full overflow-hidden transition-all flex items-start gap-4 py-4 border-b last:border-b-0">
              <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary flex-shrink-0 mt-1">
@@ -65,86 +65,19 @@ function ItineraryItem({ icon, children, time }: { icon: React.ReactNode, childr
     );
 }
 
-function MarkdownRenderer({ content, input }: { content: string; input: GenerateItineraryInput | null }) {
-    const cleanedContent = content.replace(/"/g, '');
-    const overallTitleMatch = cleanedContent.match(/^#\s*(.*?)\s*(\n|$)/m);
-    const overallTitle = overallTitleMatch ? overallTitleMatch[1].trim() : "Your Custom Itinerary";
-    
-    // Split by "Day X:" and keep the delimiter
-    const dayParts = cleanedContent.split(/(?=Day\s\d+:)/);
-
-    // If the first part is the title, separate it.
-    let sections = dayParts;
-    if (dayParts.length > 1 && !dayParts[0].match(/Day\s\d+:/)) {
-        sections = dayParts.slice(1);
+const getIconForItem = (item: { activity: string; description: string; }) => {
+    const combinedText = `${item.activity} ${item.description}`.toLowerCase();
+    if (combinedText.includes('food') || combinedText.includes('lunch') || combinedText.includes('dinner') || combinedText.includes('breakfast') || combinedText.includes('eat')) {
+        return <Utensils className="h-6 w-6" />;
+    } else if (combinedText.includes('hotel') || combinedText.includes('check-in') || combinedText.includes('arrive')) {
+        return <Landmark className="h-6 w-6" />;
+    } else if (combinedText.includes('park') || combinedText.includes('garden')) {
+        return <Sprout className="h-6 w-6" />;
+    } else if (combinedText.includes('museum') || combinedText.includes('historical') || combinedText.includes('site') || combinedText.includes('tour')) {
+        return <Landmark className="h-6 w-6" />;
     }
-      
-
-  return (
-    <div className="font-body text-foreground space-y-8">
-        <div className="flex items-center justify-between mb-4">
-            <div className="space-y-1">
-                <h1 className="font-headline text-3xl md:text-4xl font-bold">{overallTitle}</h1>
-                <p className="text-muted-foreground max-w-2xl">
-                    A personalized itinerary for your trip to <span className="font-semibold text-primary">{input?.destination}</span>, focusing on <span className="font-semibold text-primary">{input?.interests}</span>.
-                </p>
-            </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            {input?.destination && <div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-primary"/> <span className="font-medium">{input.destination}</span></div>}
-            {input?.days && <div className="flex items-center gap-2"><CalendarDays className="w-4 h-4 text-primary"/> {input.days} {parseInt(input.days) > 1 ? 'Days' : 'Day'}</div>}
-            {input?.budget && <div className="flex items-center gap-2"><Wallet className="w-4 h-4 text-primary"/> <span className="capitalize">{input.budget}</span></div>}
-            {input?.interests && <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary"/> <span className="capitalize">{input.interests}</span></div>}
-        </div>
-
-
-      {sections.map((section, index) => {
-          const dayMatch = section.match(/Day\s(\d+):\s*(.*)/);
-          const dayNumber = dayMatch ? dayMatch[1] : index + 1;
-          const dayTitle = dayMatch ? dayMatch[2].trim().replace(/\*\*/g, '') : `Day ${index + 1}`;
-          const dayContent = section.replace(/Day\s\d+:[^\n]*/, '').trim();
-
-        return (
-            <Card key={index} className="w-full overflow-hidden transition-all hover:shadow-lg">
-                <CardHeader className="flex flex-row items-center gap-4 bg-muted/30">
-                     <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary text-primary-foreground font-bold text-lg">{dayNumber}</div>
-                     <CardTitle className="font-headline text-2xl font-bold m-0">{dayTitle}</CardTitle>
-                </CardHeader>
-                <CardContent className="p-4 md:p-6">
-                    {dayContent.split('\n').filter(line => line.trim() !== '' && !line.trim().startsWith("#")).map((line, lineIndex) => {
-                    line = line.replace(/^-/, '').trim();
-                    const timeMatch = line.match(/^(\d{1,2}:\d{2}\s?[AP]M?)\s*-\s*/i);
-                    const time = timeMatch ? timeMatch[1] : null;
-                    const description = time ? line.replace(timeMatch[0], '') : line;
-                    
-                    const isTitle = description.startsWith('**') && description.endsWith('**');
-                    const itemDescription = description.replace(/\*\*/g, '');
-
-
-                    let icon = <Flag className="h-6 w-6" />;
-                    if (description.toLowerCase().includes('food') || description.toLowerCase().includes('lunch') || description.toLowerCase().includes('dinner') || description.toLowerCase().includes('breakfast') || description.toLowerCase().includes('eat')) {
-                        icon = <Utensils className="h-6 w-6" />;
-                    } else if (description.toLowerCase().includes('hotel') || description.toLowerCase().includes('check-in') || description.toLowerCase().includes('arrive')) {
-                        icon = <Landmark className="h-6 w-6" />;
-                    } else if (description.toLowerCase().includes('park') || description.toLowerCase().includes('garden')) {
-                        icon = <Sprout className="h-6 w-6" />;
-                    } else if (description.toLowerCase().includes('museum') || description.toLowerCase().includes('historical') || description.toLowerCase().includes('site') || description.toLowerCase().includes('tour')) {
-                        icon = <Landmark className="h-6 w-6" />;
-                    }
-
-                    return (
-                        <ItineraryItem key={lineIndex} icon={icon} time={time}>
-                            <p className={cn("font-semibold text-foreground", isTitle && "font-bold text-foreground")}>{itemDescription}</p>
-                        </ItineraryItem>
-                    );
-                    })}
-                </CardContent>
-            </Card>
-      )})}
-    </div>
-  );
-}
+    return <Flag className="h-6 w-6" />;
+};
 
 
 type ItineraryDisplayProps = {
@@ -161,29 +94,34 @@ export function ItineraryDisplay({ result, isLoading, onGenerateAgain, onShare, 
     return <ItinerarySkeleton />;
   }
 
-  if (result?.error) {
+  if (!result || 'error' in result) {
     return (
       <div className="w-full max-w-4xl mx-auto p-4 md:p-8">
         <Alert variant="destructive" className="max-w-3xl mx-auto">
             <Terminal className="h-4 w-4" />
             <AlertTitle>Error</AlertTitle>
-            <AlertDescription>{result.error}</AlertDescription>
+            <AlertDescription>{result?.error || "An unknown error occurred."}</AlertDescription>
         </Alert>
       </div>
     );
   }
   
-  // This case handles when you first land on the page before generating.
-  if (!result?.itinerary) {
+  if (!result.itinerary) {
       return null;
   }
 
+  const { title, itinerary } = result;
 
   return (
     <div className="w-full max-w-4xl mx-auto p-4 md:p-8">
         <header className="bg-gradient-to-br from-primary to-accent text-primary-foreground p-8 rounded-2xl mb-8 shadow-lg">
-            <div className="flex justify-between items-center mb-4">
-                 <h1 className="text-3xl font-headline font-bold">Your Itinerary</h1>
+             <div className="flex items-center justify-between mb-4">
+                 <div className="space-y-1">
+                    <h1 className="font-headline text-3xl md:text-4xl font-bold">{title}</h1>
+                    <p className="text-primary-foreground/90 max-w-2xl">
+                        A personalized itinerary for your trip to <span className="font-semibold">{input?.destination}</span>, focusing on <span className="font-semibold">{input?.interests}</span>.
+                    </p>
+                 </div>
                  <div className="flex items-center gap-2">
                     <Button variant="ghost" size="icon" onClick={onGenerateAgain} className="text-primary-foreground hover:bg-white/20">
                         <RotateCw className="h-5 w-5"/>
@@ -193,8 +131,43 @@ export function ItineraryDisplay({ result, isLoading, onGenerateAgain, onShare, 
                     </Button>
                  </div>
             </div>
+             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-primary-foreground/90">
+                {input?.destination && <div className="flex items-center gap-2"><MapPin className="w-4 h-4"/> <span className="font-medium">{input.destination}</span></div>}
+                {input?.days && <div className="flex items-center gap-2"><CalendarDays className="w-4 h-4"/> {input.days} {parseInt(input.days) > 1 ? 'Days' : 'Day'}</div>}
+                {input?.budget && <div className="flex items-center gap-2"><Wallet className="w-4 h-4"/> <span className="capitalize">{input.budget}</span></div>}
+                {input?.interests && <div className="flex items-center gap-2"><Sparkles className="w-4 h-4"/> <span className="capitalize">{input.interests}</span></div>}
+            </div>
         </header>
-         <MarkdownRenderer content={result.itinerary} input={input} />
+
+         <div className="space-y-8">
+            {itinerary.map((day, dayIndex) => (
+                <Card key={dayIndex} className="w-full overflow-hidden transition-all hover:shadow-lg">
+                    <CardHeader className="flex flex-row items-center gap-4 bg-muted/30">
+                        <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-primary-foreground font-bold text-xl">{day.day}</div>
+                        <CardTitle className="font-headline text-2xl font-bold m-0">{day.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-4 md:p-6">
+                        {day.items.map((item, itemIndex) => (
+                            <ItineraryItem key={itemIndex} icon={getIconForItem(item)} time={item.time}>
+                                <p className={cn("font-semibold text-foreground", item.isTitle && "font-bold text-lg text-primary")}>{item.activity}</p>
+                                <p className="text-muted-foreground text-sm">{item.description}</p>
+                                {item.location && !item.isTitle && (
+                                    <a 
+                                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-sm text-primary hover:underline flex items-center gap-1 mt-2"
+                                    >
+                                        <Map className="h-4 w-4" />
+                                        View on Map
+                                    </a>
+                                )}
+                            </ItineraryItem>
+                        ))}
+                    </CardContent>
+                </Card>
+            ))}
+         </div>
     </div>
   );
 }

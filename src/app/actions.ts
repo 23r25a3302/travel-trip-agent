@@ -1,6 +1,6 @@
 'use server';
 
-import { generateItinerary, type GenerateItineraryInput } from '@/ai/flows/itinerary-generation';
+import { generateItinerary, type GenerateItineraryInput, type GenerateItineraryOutput } from '@/ai/flows/itinerary-generation';
 import { z } from 'zod';
 
 const FormSchema = z.object({
@@ -10,9 +10,7 @@ const FormSchema = z.object({
   days: z.string().min(1, 'Number of days is required.'),
 });
 
-export type ItineraryResult = {
-  itinerary: string;
-} | {
+export type ItineraryResult = GenerateItineraryOutput | {
   error: string;
 };
 
@@ -26,7 +24,7 @@ export async function handleGenerateItinerary(data: GenerateItineraryInput): Pro
 
   try {
     const output = await generateItinerary(validation.data);
-    return { itinerary: output.itinerary };
+    return output;
   } catch (e) {
     console.error('Itinerary generation failed:', e);
     // Provide a user-friendly error message

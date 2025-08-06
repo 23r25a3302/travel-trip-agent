@@ -20,8 +20,23 @@ const GenerateItineraryInputSchema = z.object({
 });
 export type GenerateItineraryInput = z.infer<typeof GenerateItineraryInputSchema>;
 
+const ItineraryItemSchema = z.object({
+    time: z.string().optional().describe('The suggested time for the activity, e.g., "9:00 AM".'),
+    activity: z.string().describe('The name of the activity or place, e.g., "Eiffel Tower".'),
+    description: z.string().describe('A short description of the activity or place.'),
+    location: z.string().optional().describe('The address or name of the location for map linking, e.g., "Champ de Mars, 5 Avenue Anatole France, 75007 Paris, France".'),
+    isTitle: z.boolean().optional().describe('Set to true if this item is a section title like "Morning" or "Afternoon".')
+});
+
+const DayItinerarySchema = z.object({
+    day: z.number().describe('The day number, e.g., 1.'),
+    title: z.string().describe('A creative title for the day, e.g., "A Day of Art and History".'),
+    items: z.array(ItineraryItemSchema).describe('A list of itinerary items for the day.')
+});
+
 const GenerateItineraryOutputSchema = z.object({
-  itinerary: z.string().describe('The generated itinerary in a readable format.'),
+  title: z.string().describe("The main title for the entire itinerary, e.g., 'An Unforgettable Trip to Paris'."),
+  itinerary: z.array(DayItinerarySchema).describe('An array of day-by-day itinerary plans.'),
 });
 export type GenerateItineraryOutput = z.infer<typeof GenerateItineraryOutputSchema>;
 
@@ -38,19 +53,13 @@ const itineraryPrompt = ai.definePrompt({
   prompt: `You are a travel agent specializing in creating mini-itineraries.
 
   Based on the user's destination, interests, and budget, create a {{days}}-day itinerary.
-  Use the searchTavily tool to get information about the destination.
+  Use the searchTavily tool to get information about the destination. For each itinerary item that is a specific place, include a 'location' field with a queryable address or name for a map.
 
   Destination: {{{destination}}}
   Interests: {{{interests}}}
   Budget: {{{budget}}}
 
-  Format the itinerary as a markdown list.
-  - Start with a main title for the whole itinerary.
-  - Each day should start with "Day X:".
-  - For each item in a day, provide a suggested time (e.g., 9:00 AM -).
-  - Add a short description for each location.
-  - If an item is a title for a sub-section of the day (like "Morning Activities"), enclose it in double asterisks, like **Morning Activities**.
-  - Do not use any quotation marks in the output.
+  Return the output in the format defined by the output schema. Do not use markdown.
   `,
 });
 
