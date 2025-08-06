@@ -6,6 +6,7 @@ import type { ItineraryResult } from "@/app/actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal, MapPin, CalendarDays, Flag, Sprout, Utensils, Landmark } from "lucide-react";
 import React from "react";
+import { cn } from "@/lib/utils";
 
 function ItinerarySkeleton() {
   return (
