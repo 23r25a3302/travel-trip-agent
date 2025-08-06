@@ -9,7 +9,7 @@ import type { GenerateItineraryInput } from '@/ai/flows/itinerary-generation';
 import { Button } from '@/components/ui/button';
 import { RotateCw, Share2, Home } from 'lucide-react';
 import Link from 'next/link';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 function ItineraryGenerator() {
   const searchParams = useSearchParams();
