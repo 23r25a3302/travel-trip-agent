@@ -1,19 +1,33 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ItineraryDisplay } from '@/components/itinerary-display';
 import { handleGenerateItinerary } from '@/app/actions';
 import type { ItineraryResult } from '@/app/actions';
 import type { GenerateItineraryInput } from '@/ai/flows/itinerary-generation';
-import { PlaneIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { RotateCw, Share2, Home } from 'lucide-react';
 import Link from 'next/link';
+import { toast } from '@/hooks/use-toast';
 
 function ItineraryGenerator() {
   const searchParams = useSearchParams();
   const [result, setResult] = useState<ItineraryResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasGenerated, setHasGenerated] = useState(false);
+  
+  const [input, setInput] = useState<GenerateItineraryInput | null>(null);
+
+  const generate = useCallback(async (data: GenerateItineraryInput) => {
+    setIsLoading(true);
+    if (!hasGenerated) {
+        setHasGenerated(true); // Prevents re-fetching on param change
+    }
+    const response = await handleGenerateItinerary(data);
+    setResult(response);
+    setIsLoading(false);
+  }, [hasGenerated]);
 
   useEffect(() => {
     const destination = searchParams.get('destination');
@@ -28,36 +42,46 @@ function ItineraryGenerator() {
         budget,
         days,
       };
-
-      const generate = async () => {
-        setIsLoading(true);
-        setHasGenerated(true); // Prevents re-fetching on param change
-        const response = await handleGenerateItinerary(data);
-        setResult(response);
-        setIsLoading(false);
-      };
-      generate();
+      setInput(data);
+      generate(data);
     } else if (!destination || !interests || !budget || !days) {
-        // Handle case where params are missing or invalid
         setResult({error: "Invalid or missing parameters. Please start over."});
         setIsLoading(false);
     }
-  }, [searchParams, hasGenerated]);
+  }, [searchParams, hasGenerated, generate]);
+  
+  const handleGenerateAgain = () => {
+    if (input) {
+        generate(input);
+    }
+  }
+
+  const handleShare = () => {
+    if (navigator.share) {
+      navigator.share({
+        title: 'My Wanderwise Itinerary',
+        text: 'Check out this cool travel itinerary I generated!',
+        url: window.location.href,
+      })
+      .catch((error) => console.log('Error sharing', error));
+    } else {
+        navigator.clipboard.writeText(window.location.href);
+        toast({
+          title: "Link Copied!",
+          description: "Itinerary link copied to your clipboard.",
+        })
+    }
+  }
 
   return (
-     <main className="flex-1 p-6 md:p-8 overflow-y-auto bg-background">
-       <div className="flex items-center justify-between gap-3 mb-8">
-         <div className="flex items-center gap-3">
-            <Link href="/" className="bg-primary p-2 rounded-lg text-primary-foreground hover:bg-primary/90">
-                <PlaneIcon className="h-6 w-6" />
-            </Link>
-            <h1 className="text-3xl font-headline font-bold">Your Itinerary</h1>
-         </div>
-         <Link href="/" className="text-sm font-semibold text-primary hover:underline">
-            New Search
-        </Link>
-       </div>
-       <ItineraryDisplay result={result} isLoading={isLoading} />
+     <main className="flex-1 min-h-screen bg-muted/20">
+       <ItineraryDisplay 
+        result={result} 
+        isLoading={isLoading} 
+        onGenerateAgain={handleGenerateAgain}
+        onShare={handleShare}
+        input={input}
+       />
      </main>
   );
 }
@@ -65,7 +89,7 @@ function ItineraryGenerator() {
 
 export default function ItineraryPage() {
     return (
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}>
             <ItineraryGenerator />
         </Suspense>
     )

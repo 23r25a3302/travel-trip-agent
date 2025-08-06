@@ -20,22 +20,28 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen w-full flex-col md:flex-row bg-background">
+       <div className="flex-1 bg-muted/30 hidden md:flex flex-col items-center justify-center p-10 text-center relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/80 to-accent/80 opacity-90 -skew-y-6"></div>
+         <div className="relative z-10">
+            <h1 className="text-5xl font-headline font-bold text-primary-foreground shadow-lg">Wanderwise</h1>
+            <p className="text-primary-foreground/90 mt-4 max-w-md text-lg">
+              Craft your perfect getaway in seconds. Just tell us your destination, interests, and budget.
+            </p>
+        </div>
+      </div>
       <div className="flex flex-col items-center justify-center flex-1 p-6 md:p-8">
-        <div className="w-full max-w-md bg-card p-8 rounded-2xl shadow-2xl border border-primary/10">
-          <div className="flex flex-col items-center text-center mb-8">
-            <div className="bg-primary p-3 rounded-xl mb-4">
-              <PlaneIcon className="text-primary-foreground h-8 w-8" />
+        <div className="w-full max-w-md">
+          <div className="flex flex-col items-start text-left mb-8">
+            <div className="bg-primary p-3 rounded-xl mb-4 text-primary-foreground">
+              <PlaneIcon className="h-8 w-8" />
             </div>
-            <h1 className="text-4xl font-headline font-bold">Wanderwise</h1>
+            <h1 className="text-4xl font-headline font-bold">Let's plan!</h1>
             <p className="text-muted-foreground mt-2">
-              Your AI travel assistant for crafting the perfect mini-itinerary.
+              Fill out the form to generate your personalized mini-itinerary.
             </p>
           </div>
           <ItineraryForm onSubmit={handleGenerate} isLoading={false} />
         </div>
-        <footer className="py-8 text-center text-muted-foreground text-sm">
-          Fill out the form to plan your next adventure.
-        </footer>
       </div>
     </div>
   );
