@@ -55,9 +55,10 @@ function ItineraryItem({ icon, children }: { icon: React.ReactNode, children: Re
 }
 
 function MarkdownRenderer({ content }: { content: string }) {
-  const sections = content.split(/Day\s\d:/).filter(section => section.trim() !== '');
-  const overallTitleMatch = content.match(/^#{1,3}\s(.*?)\n/);
-  const overallTitle = overallTitleMatch ? overallTitleMatch[1] : "Your Itinerary";
+    const cleanedContent = content.replace(/"/g, '');
+    const sections = cleanedContent.split(/Day\s\d:/).filter(section => section.trim() !== '');
+    const overallTitleMatch = cleanedContent.match(/^#{1,3}\s(.*?)\n/);
+    const overallTitle = overallTitleMatch ? overallTitleMatch[1] : "Your Itinerary";
 
 
   return (
@@ -77,6 +78,10 @@ function MarkdownRenderer({ content }: { content: string }) {
               const timeMatch = line.match(/^(\d{1,2}:\d{2}\s?[AP]M?)\s*-\s*/i);
               const time = timeMatch ? timeMatch[1] : null;
               const description = time ? line.replace(timeMatch[0], '') : line;
+              
+              const isTitle = description.startsWith('**') && description.endsWith('**');
+              const itemDescription = description.replace(/\*\*/g, '');
+
 
               let icon = <Flag className="h-5 w-5" />;
               if (description.toLowerCase().includes('food') || description.toLowerCase().includes('lunch') || description.toLowerCase().includes('dinner') || description.toLowerCase().includes('breakfast') || description.toLowerCase().includes('eat')) {
@@ -93,7 +98,7 @@ function MarkdownRenderer({ content }: { content: string }) {
               return (
                 <ItineraryItem key={lineIndex} icon={icon}>
                   {time && <p className="font-bold text-primary">{time}</p>}
-                  <p className="text-muted-foreground">{description}</p>
+                   <p className={cn("text-muted-foreground", isTitle && "font-bold text-foreground")}>{itemDescription}</p>
                 </ItineraryItem>
               );
             })}

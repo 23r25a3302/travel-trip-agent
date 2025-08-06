@@ -44,7 +44,13 @@ const itineraryPrompt = ai.definePrompt({
   Interests: {{{interests}}}
   Budget: {{{budget}}}
 
-  Format the itinerary as a markdown list with suggested timings and descriptions of locations.
+  Format the itinerary as a markdown list.
+  - Start with a main title for the whole itinerary.
+  - Each day should start with "Day X:".
+  - For each item in a day, provide a suggested time (e.g., 9:00 AM -).
+  - Add a short description for each location.
+  - If an item is a title for a sub-section of the day (like "Morning Activities"), enclose it in double asterisks, like **Morning Activities**.
+  - Do not use any quotation marks in the output.
   `,
 });
 
