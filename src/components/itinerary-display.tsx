@@ -57,55 +57,83 @@ function ItineraryItem({ icon, children }: { icon: React.ReactNode, children: Re
 
 function MarkdownRenderer({ content }: { content: string }) {
     const cleanedContent = content.replace(/"/g, '');
-    const sections = cleanedContent.split(/Day\s\d:/).filter(section => section.trim() !== '');
-    const overallTitleMatch = cleanedContent.match(/^#{1,3}\s(.*?)\n/);
-    const overallTitle = overallTitleMatch ? overallTitleMatch[1] : "Your Itinerary";
-
+    const overallTitleMatch = cleanedContent.match(/^(.*?)(\nDay 1:|$)/);
+    const overallTitle = overallTitleMatch ? overallTitleMatch[1].replace(/#/g, '').trim() : "Your Itinerary";
+    
+    // Split by "Day X:" and keep the delimiter, then filter out empty strings
+    const sections = cleanedContent
+      .split(/(Day\s\d+:)/)
+      .slice(1) // Remove anything before the first "Day 1:"
+      .reduce((acc, part, index) => {
+        if (index % 2 === 0) {
+          // This is the delimiter "Day X:", so we add it to the next part
+          if (acc.length > 0) {
+            acc[acc.length - 1] += part;
+          } else {
+             acc.push(part)
+          }
+        } else {
+          // This is the content for the day
+           if(acc.length > 0 && acc[acc.length - 1].match(/Day\s\d+:/) ) {
+            acc[acc.length-1] += part;
+           } else {
+             acc.push(part)
+           }
+        }
+        return acc;
+      }, [] as string[])
+      .filter(section => section.trim() !== '');
+      
 
   return (
     <div className="font-body text-foreground space-y-8">
        <h1 className="font-headline text-4xl font-bold text-center border-b pb-4">{overallTitle}</h1>
-      {sections.map((section, index) => (
-        <Card key={index} className="overflow-hidden">
-          <CardHeader className="bg-muted/50">
-            <CardTitle className="font-headline text-2xl flex items-center gap-3">
-              <CalendarDays className="h-6 w-6 text-primary" />
-              Day {index + 1}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6 space-y-6">
-            {section.trim().split('\n').filter(line => line.trim() !== '').map((line, lineIndex) => {
-              line = line.replace(/^-/, '').trim();
-              const timeMatch = line.match(/^(\d{1,2}:\d{2}\s?[AP]M?)\s*-\s*/i);
-              const time = timeMatch ? timeMatch[1] : null;
-              const description = time ? line.replace(timeMatch[0], '') : line;
-              
-              const isTitle = description.startsWith('**') && description.endsWith('**');
-              const itemDescription = description.replace(/\*\*/g, '');
+      {sections.map((section, index) => {
+          const dayMatch = section.match(/Day\s(\d+):/);
+          const dayNumber = dayMatch ? dayMatch[1] : index + 1;
+          const dayContent = section.replace(/Day\s\d+:/, '').trim();
+
+        return (
+            <Card key={index} className="overflow-hidden">
+            <CardHeader className="bg-muted/50">
+                <CardTitle className="font-headline text-2xl flex items-center gap-3">
+                <CalendarDays className="h-6 w-6 text-primary" />
+                Day {dayNumber}
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 space-y-6">
+                {dayContent.split('\n').filter(line => line.trim() !== '').map((line, lineIndex) => {
+                line = line.replace(/^-/, '').trim();
+                const timeMatch = line.match(/^(\d{1,2}:\d{2}\s?[AP]M?)\s*-\s*/i);
+                const time = timeMatch ? timeMatch[1] : null;
+                const description = time ? line.replace(timeMatch[0], '') : line;
+                
+                const isTitle = description.startsWith('**') && description.endsWith('**');
+                const itemDescription = description.replace(/\*\*/g, '');
 
 
-              let icon = <Flag className="h-5 w-5" />;
-              if (description.toLowerCase().includes('food') || description.toLowerCase().includes('lunch') || description.toLowerCase().includes('dinner') || description.toLowerCase().includes('breakfast') || description.toLowerCase().includes('eat')) {
-                icon = <Utensils className="h-5 w-5" />;
-              } else if (description.toLowerCase().includes('hotel') || description.toLowerCase().includes('check-in') || description.toLowerCase().includes('arrive')) {
-                icon = <Landmark className="h-5 w-5" />;
-              } else if (description.toLowerCase().includes('park') || description.toLowerCase().includes('garden')) {
-                icon = <Sprout className="h-5 w-5" />;
-              } else if (description.toLowerCase().includes('museum') || description.toLowerCase().includes('historical') || description.toLowerCase().includes('site')) {
-                icon = <Landmark className="h-5 w-5" />;
-              }
+                let icon = <Flag className="h-5 w-5" />;
+                if (description.toLowerCase().includes('food') || description.toLowerCase().includes('lunch') || description.toLowerCase().includes('dinner') || description.toLowerCase().includes('breakfast') || description.toLowerCase().includes('eat')) {
+                    icon = <Utensils className="h-5 w-5" />;
+                } else if (description.toLowerCase().includes('hotel') || description.toLowerCase().includes('check-in') || description.toLowerCase().includes('arrive')) {
+                    icon = <Landmark className="h-5 w-5" />;
+                } else if (description.toLowerCase().includes('park') || description.toLowerCase().includes('garden')) {
+                    icon = <Sprout className="h-5 w-5" />;
+                } else if (description.toLowerCase().includes('museum') || description.toLowerCase().includes('historical') || description.toLowerCase().includes('site')) {
+                    icon = <Landmark className="h-5 w-5" />;
+                }
 
 
-              return (
-                <ItineraryItem key={lineIndex} icon={icon}>
-                  {time && <p className="font-bold text-primary">{time}</p>}
-                   <p className={cn("text-muted-foreground", isTitle && "font-bold text-foreground")}>{itemDescription}</p>
-                </ItineraryItem>
-              );
-            })}
-          </CardContent>
-        </Card>
-      ))}
+                return (
+                    <ItineraryItem key={lineIndex} icon={icon}>
+                    {time && <p className="font-bold text-primary">{time}</p>}
+                    <p className={cn("text-muted-foreground", isTitle && "font-bold text-foreground")}>{itemDescription}</p>
+                    </ItineraryItem>
+                );
+                })}
+            </CardContent>
+            </Card>
+      )})}
     </div>
   );
 }
