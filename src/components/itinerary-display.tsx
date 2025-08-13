@@ -151,17 +151,25 @@ export function ItineraryDisplay({ result, isLoading, onGenerateAgain, onShare, 
                             <ItineraryItem key={itemIndex} icon={getIconForItem(item)} time={item.time}>
                                 <p className={cn("font-semibold text-foreground", item.isTitle && "font-bold text-lg text-primary")}>{item.activity}</p>
                                 <p className="text-muted-foreground text-sm">{item.description}</p>
-                                {item.location && !item.isTitle && (
-                                    <a 
-                                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="text-sm text-primary hover:underline flex items-center gap-1 mt-2"
-                                    >
-                                        <Map className="h-4 w-4" />
-                                        View on Map
-                                    </a>
-                                )}
+                                <div className="flex items-center flex-wrap gap-x-4 gap-y-2 mt-2">
+                                  {item.location && !item.isTitle && (
+                                      <a 
+                                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-sm text-primary hover:underline flex items-center gap-1"
+                                      >
+                                          <Map className="h-4 w-4" />
+                                          View on Map
+                                      </a>
+                                  )}
+                                  {item.cost && !item.isTitle && (
+                                    <div className="text-sm text-muted-foreground flex items-center gap-1.5">
+                                      <Wallet className="h-4 w-4 text-primary" />
+                                      <span className="font-medium">{item.cost}</span>
+                                    </div>
+                                  )}
+                                </div>
                             </ItineraryItem>
                         ))}
                     </CardContent>

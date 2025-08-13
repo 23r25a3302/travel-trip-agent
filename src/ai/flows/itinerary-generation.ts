@@ -25,6 +25,7 @@ const ItineraryItemSchema = z.object({
     activity: z.string().describe('The name of the activity or place, e.g., "Eiffel Tower".'),
     description: z.string().describe('A short description of the activity or place.'),
     location: z.string().optional().describe('The address or name of the location for map linking, e.g., "Champ de Mars, 5 Avenue Anatole France, 75007 Paris, France".'),
+    cost: z.string().optional().describe('An estimated cost for the activity, e.g., "$25" or "Free".'),
     isTitle: z.boolean().optional().describe('Set to true if this item is a section title like "Morning" or "Afternoon".')
 });
 
@@ -54,6 +55,7 @@ const itineraryPrompt = ai.definePrompt({
 
   Based on the user's destination, interests, and budget, create a {{days}}-day itinerary.
   Use the searchTavily tool to get information about the destination. For each itinerary item that is a specific place, include a 'location' field with a queryable address or name for a map.
+  Also include an estimated 'cost' for each activity where applicable, keeping the user's budget in mind.
 
   Destination: {{{destination}}}
   Interests: {{{interests}}}
